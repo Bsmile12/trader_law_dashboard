@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TraderJD — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0c0f;
+  --surface: #14141a;
+  --surface2: #1c1c26;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0f0f5;
+  --muted: #6b6b80;
+  --accent-trade: #00e5a0;
+  --accent-law: #a78bfa;
+  --accent-trade-dim: rgba(0,229,160,0.1);
+  --accent-law-dim: rgba(167,139,250,0.1);
+  --danger: #ff5e5e;
+  --warn: #ffb830;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'Noto Sans Thai', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  display: flex;
+  overflow-x: hidden;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: 220px;
+  min-height: 100vh;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0;
+  z-index: 100;
+  padding: 1.5rem 0;
+}
+.logo {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 800;
+  padding: 0 1.5rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  letter-spacing: -0.5px;
+}
+.logo span:first-child { color: var(--accent-trade); }
+.logo span:last-child { color: var(--accent-law); }
+.nav-section { padding: 1.25rem 1rem 0.5rem; }
+.nav-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  padding: 0 0.5rem;
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  font-family: var(--font-head);
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--muted);
+  transition: all .15s;
+  border: 1px solid transparent;
+  margin-bottom: 2px;
+  font-family: var(--font-body);
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--accent-trade-dim); color: var(--accent-trade); border-color: rgba(0,229,160,0.15); }
+.nav-item.active.law { background: var(--accent-law-dim); color: var(--accent-law); border-color: rgba(167,139,250,0.15); }
+.nav-icon { width: 16px; height: 16px; flex-shrink: 0; }
+.sidebar-footer {
+  margin-top: auto;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--muted);
+}
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-trade); display: inline-block; margin-right: 6px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+/* MAIN */
+.main {
+  margin-left: 220px;
+  flex: 1;
+  min-height: 100vh;
+}
+.page { display: none; padding: 2rem 2rem 3rem; animation: fadeIn .2s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+/* PAGE HEADER */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.page-title { font-family: var(--font-head); font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+.page-subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.badge {
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-family: var(--font-head);
+  letter-spacing: 0.5px;
+}
+.badge-trade { background: var(--accent-trade-dim); color: var(--accent-trade); border: 1px solid rgba(0,229,160,0.2); }
+.badge-law { background: var(--accent-law-dim); color: var(--accent-law); border: 1px solid rgba(167,139,250,0.2); }
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+}
+.card-title {
+  font-family: var(--font-head);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 1rem;
+}
+
+/* GRID LAYOUTS */
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+.grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; }
+
+/* METRIC */
+.metric-value {
+  font-family: var(--font-head);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+.metric-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.metric-change { font-size: 12px; margin-top: 8px; display: flex; align-items: center; gap: 4px; }
+.up { color: var(--accent-trade); }
+.down { color: var(--danger); }
+
+/* INPUT */
+input, select, textarea {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  padding: 9px 13px;
+  width: 100%;
+  outline: none;
+  transition: border-color .15s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent-trade); }
+select option { background: var(--surface); }
+label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 5px; font-weight: 500; }
+.form-group { margin-bottom: 1rem; }
+
+/* BUTTON */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 9px;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-head);
+  letter-spacing: 0.3px;
+  transition: all .15s;
+}
+.btn-trade { background: var(--accent-trade); color: #0c0c0f; }
+.btn-trade:hover { background: #00ffb3; }
+.btn-law { background: var(--accent-law); color: #0c0c0f; }
+.btn-law:hover { background: #c4b5fd; }
+.btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border2); }
+.btn-ghost:hover { border-color: var(--border2); background: var(--surface); }
+.btn-danger { background: rgba(255,94,94,0.15); color: var(--danger); border: 1px solid rgba(255,94,94,0.2); }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; color: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; border-bottom: 1px solid var(--border); font-family: var(--font-head); }
+td { padding: 12px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* BAR CHART */
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+.bar-label { width: 80px; color: var(--muted); flex-shrink: 0; }
+.bar-track { flex: 1; height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; transition: width .5s ease; }
+.bar-val { width: 60px; text-align: right; font-family: var(--font-head); font-size: 12px; }
+
+/* TAG */
+.tag { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+.tag-win { background: rgba(0,229,160,0.12); color: var(--accent-trade); }
+.tag-loss { background: rgba(255,94,94,0.12); color: var(--danger); }
+.tag-open { background: rgba(255,184,48,0.12); color: var(--warn); }
+.tag-due { background: rgba(255,94,94,0.12); color: var(--danger); }
+.tag-done { background: rgba(0,229,160,0.1); color: var(--accent-trade); }
+.tag-pending { background: rgba(255,184,48,0.1); color: var(--warn); }
+.tag-easy { background: rgba(0,229,160,0.1); color: var(--accent-trade); }
+.tag-medium { background: rgba(255,184,48,0.1); color: var(--warn); }
+.tag-hard { background: rgba(255,94,94,0.1); color: var(--danger); }
+
+/* SENTIMENT BAR */
+.sentiment-block { display: flex; border-radius: 8px; overflow: hidden; height: 12px; }
+.s-bull { background: var(--accent-trade); }
+.s-bear { background: var(--danger); }
+.s-neut { background: var(--surface2); }
+
+/* DIVIDER */
+.divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+/* SCROLL */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 3px; }
+
+/* TIMELINE */
+.timeline-item { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.timeline-item:last-child { border-bottom: none; }
+.tl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.tl-content { flex: 1; }
+.tl-title { font-size: 14px; font-weight: 500; }
+.tl-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+/* AI BOX */
+.ai-box { background: var(--surface2); border: 1px solid var(--border2); border-radius: 10px; padding: 1rem 1.25rem; font-size: 14px; line-height: 1.7; min-height: 80px; white-space: pre-wrap; }
+.ai-loading { color: var(--muted); font-style: italic; }
+
+/* PILL NAV (law sub) */
+.pill-nav { display: flex; gap: 8px; margin-bottom: 1.25rem; }
+.pill { padding: 7px 16px; border-radius: 20px; font-size: 13px; cursor: pointer; border: 1px solid var(--border); color: var(--muted); transition: all .15s; font-family: var(--font-body); }
+.pill.active-law { background: var(--accent-law-dim); color: var(--accent-law); border-color: rgba(167,139,250,0.2); }
+.pill.active-trade { background: var(--accent-trade-dim); color: var(--accent-trade); border-color: rgba(0,229,160,0.15); }
+
+/* FLASH */
+.flash { animation: flashAnim .3s ease; }
+@keyframes flashAnim { 0%{opacity:.4} 100%{opacity:1} }
+
+/* RESPONSIVE */
+@media(max-width:760px) {
+  .sidebar { width: 100%; min-height: auto; position: relative; flex-direction: row; flex-wrap: wrap; }
+  .main { margin-left: 0; }
+  .grid-3, .grid-2, .grid-2-1 { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo"><span>Trader</span><span>JD</span></div>
+
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <div class="nav-item active" onclick="goTo('home',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      หน้าหลัก
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Trading</div>
+    <div class="nav-item" onclick="goTo('portfolio',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      พอร์ต & P&L
+    </div>
+    <div class="nav-item" onclick="goTo('journal',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Trade Journal
+    </div>
+    <div class="nav-item" onclick="goTo('risk',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      คำนวณ Risk
+    </div>
+    <div class="nav-item" onclick="goTo('news',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16v12H4z"/><polyline points="4 8 12 13 20 8"/></svg>
+      ข่าว & Sentiment
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Law School</div>
+    <div class="nav-item" onclick="goTo('schedule',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      ตารางเรียน
+    </div>
+    <div class="nav-item" onclick="goTo('cases',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+      สรุปคดี (AI)
+    </div>
+    <div class="nav-item" onclick="goTo('moot',this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      ฝึกสอบ / Moot
+    </div>
+  </div>
+
+  <div class="sidebar-footer">
+    <span class="status-dot"></span>ระบบทำงานปกติ
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+<!-- ══════════════════════ HOME ══════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="page-header">
+    <div>
+      <div class="page-title">สวัสดีตอนเช้า 👋</div>
+      <div class="page-subtitle">วันนี้มีอะไรรอคุณอยู่บ้าง</div>
+    </div>
+    <div id="home-date" style="font-size:13px;color:var(--muted);text-align:right;"></div>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:1rem">
+    <div class="card">
+      <div class="card-title">P&L วันนี้</div>
+      <div class="metric-value up" id="home-pnl">+฿0</div>
+      <div class="metric-label">Unrealized</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Win Rate</div>
+      <div class="metric-value" id="home-wr">—</div>
+      <div class="metric-label">จาก Journal ทั้งหมด</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Deadline ใกล้สุด</div>
+      <div class="metric-value" style="font-size:16px;line-height:1.5" id="home-deadline">—</div>
+      <div class="metric-label" id="home-deadline-date"></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">เทรดล่าสุด</div>
+      <div id="home-recent-trades"><div style="color:var(--muted);font-size:13px">ยังไม่มีรายการ — ไปที่ Trade Journal เพื่อเพิ่ม</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">งานกฎหมายที่รอ</div>
+      <div id="home-tasks"><div style="color:var(--muted);font-size:13px">ยังไม่มีงาน — ไปที่ตารางเรียนเพื่อเพิ่ม</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ PORTFOLIO ══════════════════════ -->
+<div class="page" id="page-portfolio">
+  <div class="page-header">
+    <div>
+      <div class="page-title">พอร์ต & P&L</div>
+      <div class="page-subtitle">ติดตามสถานะการลงทุน</div>
+    </div>
+    <span class="badge badge-trade">TRADING</span>
+  </div>
+
+  <div class="grid-3" style="margin-bottom:1.25rem">
+    <div class="card">
+      <div class="card-title">มูลค่าพอร์ต</div>
+      <div class="metric-value" id="port-total">฿0</div>
+      <div class="metric-label">เงินทั้งหมด</div>
+    </div>
+    <div class="card">
+      <div class="card-title">P&L รวม</div>
+      <div class="metric-value up" id="port-pnl">+฿0</div>
+      <div class="metric-change up" id="port-pct">+0%</div>
+    </div>
+    <div class="card">
+      <div class="card-title">จำนวน Position</div>
+      <div class="metric-value" id="port-pos-count">0</div>
+      <div class="metric-label">ที่ยังเปิดอยู่</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem">
+    <div class="card-title">เพิ่ม Position</div>
+    <div class="grid-3" style="gap:12px;margin-bottom:12px">
+      <div class="form-group" style="margin:0"><label>หุ้น/คริปโต</label><input type="text" id="pos-symbol" placeholder="เช่น BTC, AAPL"></div>
+      <div class="form-group" style="margin:0"><label>ราคาซื้อ (฿)</label><input type="number" id="pos-buy" placeholder="0.00"></div>
+      <div class="form-group" style="margin:0"><label>ราคาปัจจุบัน (฿)</label><input type="number" id="pos-cur" placeholder="0.00"></div>
+    </div>
+    <div class="grid-3" style="gap:12px;margin-bottom:12px">
+      <div class="form-group" style="margin:0"><label>จำนวน</label><input type="number" id="pos-qty" placeholder="0"></div>
+      <div class="form-group" style="margin:0"><label>ประเภท</label>
+        <select id="pos-type"><option>Long</option><option>Short</option></select>
+      </div>
+      <div style="display:flex;align-items:flex-end"><button class="btn btn-trade" onclick="addPosition()">+ เพิ่ม</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Positions ที่เปิดอยู่</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>สัญลักษณ์</th><th>ประเภท</th><th>ซื้อที่</th><th>ราคาปัจจุบัน</th><th>จำนวน</th><th>P&L</th><th>สถานะ</th><th></th></tr></thead>
+        <tbody id="positions-table"><tr><td colspan="8" style="color:var(--muted);text-align:center;padding:2rem">ยังไม่มี Position</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ JOURNAL ══════════════════════ -->
+<div class="page" id="page-journal">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Trade Journal</div>
+      <div class="page-subtitle">บันทึกทุก Trade เพื่อพัฒนาตัวเอง</div>
+    </div>
+    <span class="badge badge-trade">TRADING</span>
+  </div>
+
+  <div class="grid-2-1" style="margin-bottom:1rem">
+    <div class="card">
+      <div class="card-title">บันทึก Trade ใหม่</div>
+      <div class="grid-2" style="gap:12px">
+        <div class="form-group"><label>วันที่</label><input type="date" id="jrn-date"></div>
+        <div class="form-group"><label>สัญลักษณ์</label><input type="text" id="jrn-sym" placeholder="BTC, AAPL..."></div>
+        <div class="form-group"><label>ทิศทาง</label><select id="jrn-dir"><option>Long</option><option>Short</option></select></div>
+        <div class="form-group"><label>P&L (฿)</label><input type="number" id="jrn-pnl" placeholder="+500 หรือ -200"></div>
+        <div class="form-group"><label>Emotion</label>
+          <select id="jrn-emotion">
+            <option>😐 เป็นกลาง</option><option>😰 กลัว</option><option>🤑 โลภ</option><option>😤 แค้น</option><option>😎 มั่นใจ</option>
+          </select>
+        </div>
+        <div class="form-group"><label>ผลลัพธ์</label><select id="jrn-result"><option>Win</option><option>Loss</option><option>BE</option></select></div>
+      </div>
+      <div class="form-group"><label>บันทึก / เหตุผล</label><textarea id="jrn-note" rows="3" placeholder="ทำไมถึงเข้า? ออกเพราะอะไร? บทเรียน?"></textarea></div>
+      <button class="btn btn-trade" onclick="addJournal()">+ บันทึก Trade</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">สถิติ</div>
+      <div style="margin-bottom:1rem">
+        <div class="metric-value" id="stat-wr">—</div>
+        <div class="metric-label">Win Rate</div>
+      </div>
+      <hr class="divider">
+      <div id="stat-bars">
+        <div style="color:var(--muted);font-size:13px">บันทึก Trade เพื่อดูสถิติ</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">รายการทั้งหมด</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>วันที่</th><th>สัญลักษณ์</th><th>ทิศทาง</th><th>P&L</th><th>Emotion</th><th>ผลลัพธ์</th><th>บันทึก</th><th></th></tr></thead>
+        <tbody id="journal-table"><tr><td colspan="8" style="color:var(--muted);text-align:center;padding:2rem">ยังไม่มีบันทึก</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ RISK CALCULATOR ══════════════════════ -->
+<div class="page" id="page-risk">
+  <div class="page-header">
+    <div>
+      <div class="page-title">คำนวณ Risk / Position Size</div>
+      <div class="page-subtitle">รู้ก่อนเข้า — จัดการความเสี่ยงอย่างมืออาชีพ</div>
+    </div>
+    <span class="badge badge-trade">TRADING</span>
+  </div>
+
+  <div class="grid-2-1">
+    <div class="card">
+      <div class="card-title">ข้อมูลการเทรด</div>
+      <div class="form-group"><label>เงินทุนทั้งหมด (฿)</label><input type="number" id="r-capital" placeholder="100000" oninput="calcRisk()"></div>
+      <div class="form-group"><label>% ที่ยอม Risk ต่อ Trade</label><input type="number" id="r-risk-pct" value="1" step="0.1" max="10" oninput="calcRisk()"></div>
+      <div class="form-group"><label>ราคาเข้า (฿)</label><input type="number" id="r-entry" placeholder="0.00" oninput="calcRisk()"></div>
+      <div class="form-group"><label>Stop Loss (฿)</label><input type="number" id="r-sl" placeholder="0.00" oninput="calcRisk()"></div>
+      <div class="form-group"><label>Take Profit (฿) <span style="color:var(--muted)">(optional)</span></label><input type="number" id="r-tp" placeholder="0.00" oninput="calcRisk()"></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="card" style="text-align:center">
+        <div class="card-title">Position Size</div>
+        <div class="metric-value" style="font-size:36px" id="r-size">—</div>
+        <div class="metric-label">หน่วย / หุ้น</div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="card-title">Risk จริง (฿)</div>
+        <div class="metric-value down" id="r-risk-amt">—</div>
+        <div class="metric-label" id="r-risk-lbl"></div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="card-title">R:R Ratio</div>
+        <div class="metric-value" id="r-rr" style="color:var(--warn)">—</div>
+        <div class="metric-label">Risk : Reward</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1rem">
+    <div class="card-title">ตาราง Risk Ladder</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>% Risk</th><th>เงิน Risk (฿)</th><th>Position Size</th><th>R:R (ถ้ามี TP)</th></tr></thead>
+        <tbody id="risk-ladder"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ NEWS / SENTIMENT ══════════════════════ -->
+<div class="page" id="page-news">
+  <div class="page-header">
+    <div>
+      <div class="page-title">ข่าว & Sentiment</div>
+      <div class="page-subtitle">วิเคราะห์ sentiment ด้วย AI</div>
+    </div>
+    <span class="badge badge-trade">TRADING</span>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem">
+    <div class="card-title">วิเคราะห์ Sentiment</div>
+    <div style="display:flex;gap:10px;margin-bottom:12px">
+      <input type="text" id="news-asset" placeholder="ชื่อหุ้น / คริปโต เช่น BTC, PTT, NVDA" style="flex:1">
+      <button class="btn btn-trade" onclick="analyzeSentiment()">วิเคราะห์ ↗</button>
+    </div>
+    <div class="form-group"><label>ข่าวที่อยากวิเคราะห์ (วางข้อความได้เลย)</label>
+      <textarea id="news-text" rows="4" placeholder="วางหัวข้อข่าว หรือข้อความที่ต้องการให้ AI วิเคราะห์ว่า Bullish / Bearish แค่ไหน..."></textarea>
+    </div>
+  </div>
+
+  <div class="card" id="sentiment-result" style="display:none">
+    <div class="card-title">ผลการวิเคราะห์</div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:1rem">
+      <div style="font-family:var(--font-head);font-size:22px;font-weight:700" id="sent-label">—</div>
+      <div style="flex:1">
+        <div class="sentiment-block" id="sent-bar" style="margin-bottom:4px"></div>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>Bullish</span><span>Bearish</span></div>
+      </div>
+    </div>
+    <div class="ai-box" id="sent-analysis"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════ SCHEDULE ══════════════════════ -->
+<div class="page" id="page-schedule">
+  <div class="page-header">
+    <div>
+      <div class="page-title">ตารางเรียน & Deadline</div>
+      <div class="page-subtitle">จัดการงานนิติศาสตร์</div>
+    </div>
+    <span class="badge badge-law">LAW</span>
+  </div>
+
+  <div class="grid-2-1" style="margin-bottom:1rem">
+    <div class="card">
+      <div class="card-title">เพิ่มงาน / Deadline</div>
+      <div class="grid-2" style="gap:12px">
+        <div class="form-group"><label>ชื่องาน</label><input type="text" id="task-name" placeholder="เช่น เขียน Research Paper"></div>
+        <div class="form-group"><label>วิชา</label><input type="text" id="task-subject" placeholder="กฎหมายแพ่ง, อาญา..."></div>
+        <div class="form-group"><label>Deadline</label><input type="date" id="task-due"></div>
+        <div class="form-group"><label>ความยาก</label><select id="task-diff"><option>Easy</option><option>Medium</option><option>Hard</option></select></div>
+      </div>
+      <div class="form-group"><label>หมายเหตุ</label><input type="text" id="task-note" placeholder="รายละเอียดเพิ่มเติม..."></div>
+      <button class="btn btn-law" onclick="addTask()">+ เพิ่มงาน</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">สรุปงาน</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">ใกล้ Deadline (≤7 วัน)</div>
+          <div class="metric-value down" id="task-urgent">0</div>
+        </div>
+        <hr class="divider" style="margin:0">
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">ทั้งหมด / เสร็จแล้ว</div>
+          <div class="metric-value" id="task-total">0 / 0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">รายการงานทั้งหมด</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>งาน</th><th>วิชา</th><th>Deadline</th><th>เหลือ</th><th>ความยาก</th><th>สถานะ</th><th></th></tr></thead>
+        <tbody id="task-table"><tr><td colspan="7" style="color:var(--muted);text-align:center;padding:2rem">ยังไม่มีงาน</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ CASE BRIEF (AI) ══════════════════════ -->
+<div class="page" id="page-cases">
+  <div class="page-header">
+    <div>
+      <div class="page-title">สรุปคดี / Case Brief</div>
+      <div class="page-subtitle">ให้ AI ช่วยสรุปและวิเคราะห์คดี</div>
+    </div>
+    <span class="badge badge-law">LAW</span>
+  </div>
+
+  <div class="card" style="margin-bottom:1rem">
+    <div class="card-title">ป้อนข้อมูลคดี</div>
+    <div class="form-group"><label>ชื่อคดี / เลขที่</label><input type="text" id="case-name" placeholder="เช่น คดีแพ่ง 123/2567 หรือ R v Brown"></div>
+    <div class="form-group"><label>รายละเอียดคดี (ใส่ให้มากที่สุด)</label>
+      <textarea id="case-text" rows="6" placeholder="วางข้อเท็จจริง คำพิพากษา หรือข้อความจากหนังสือคดี..."></textarea>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-law" onclick="briefCase()">สรุปคดี AI ↗</button>
+      <button class="btn btn-ghost" onclick="clearCase()">ล้าง</button>
+    </div>
+  </div>
+
+  <div id="case-result" style="display:none">
+    <div class="grid-2" style="margin-bottom:1rem">
+      <div class="card">
+        <div class="card-title">ข้อเท็จจริงสำคัญ (Facts)</div>
+        <div class="ai-box" id="case-facts"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">ประเด็นกฎหมาย (Issues)</div>
+        <div class="ai-box" id="case-issues"></div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">คำวินิจฉัย (Holding)</div>
+        <div class="ai-box" id="case-holding"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">เหตุผล & บทเรียน (Ratio)</div>
+        <div class="ai-box" id="case-ratio"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════ MOOT COURT ══════════════════════ -->
+<div class="page" id="page-moot">
+  <div class="page-header">
+    <div>
+      <div class="page-title">ฝึกตอบข้อสอบ / Moot</div>
+      <div class="page-subtitle">ซักถามกับ AI อาจารย์กฎหมาย</div>
+    </div>
+    <span class="badge badge-law">LAW</span>
+  </div>
+
+  <div class="grid-2-1">
+    <div class="card" style="display:flex;flex-direction:column;gap:0">
+      <div class="card-title">ห้องซักถาม</div>
+      <div id="moot-chat" style="flex:1;overflow-y:auto;max-height:420px;display:flex;flex-direction:column;gap:12px;margin-bottom:1rem;padding-right:4px">
+        <div style="background:var(--accent-law-dim);border:1px solid rgba(167,139,250,0.15);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.7;color:var(--text)">
+          สวัสดีครับ ผมคือ AI อาจารย์กฎหมาย พร้อมช่วยฝึกตอบคำถาม วิเคราะห์ข้อสอบ และซักถามประเด็นกฎหมายกับคุณ<br><br>
+          ลองถามมาได้เลย เช่น:<br>
+          • "อธิบายหลักสัญญา Offer & Acceptance"<br>
+          • "วิเคราะห์ความรับผิดในคดีละเมิด"<br>
+          • "ถามข้อสอบกฎหมายอาญา"
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="moot-input" placeholder="ถามอาจารย์ AI..." onkeydown="if(event.key==='Enter')sendMoot()">
+        <button class="btn btn-law" onclick="sendMoot()">ส่ง</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="card">
+        <div class="card-title">หัวข้อแนะนำ</div>
+        <div style="display:flex;flex-direction:column;gap:6px" id="moot-topics">
+          <button class="btn btn-ghost" style="justify-content:flex-start;font-size:12px" onclick="quickMoot('ถามข้อสอบแบบ multiple choice กฎหมายแพ่ง 1 ข้อ')">📝 สุ่มข้อสอบแพ่ง</button>
+          <button class="btn btn-ghost" style="justify-content:flex-start;font-size:12px" onclick="quickMoot('ถามข้อสอบกฎหมายอาญา 1 ข้อ พร้อมเฉลย')">📝 สุ่มข้อสอบอาญา</button>
+          <button class="btn btn-ghost" style="justify-content:flex-start;font-size:12px" onclick="quickMoot('อธิบายหลักกฎหมายสัญญา')">⚖️ หลักกฎหมายสัญญา</button>
+          <button class="btn btn-ghost" style="justify-content:flex-start;font-size:12px" onclick="quickMoot('วิเคราะห์หลักละเมิดในกฎหมายไทย')">⚖️ หลักละเมิด</button>
+          <button class="btn btn-ghost" style="justify-content:flex-start;font-size:12px" onclick="quickMoot('เปรียบเทียบ common law กับ civil law')">📚 Common vs Civil Law</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">เซสชันนี้</div>
+        <div style="font-size:13px;color:var(--muted)" id="moot-stats">ยังไม่มีการถาม-ตอบ</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ── STATE ──
+const state = {
+  positions: JSON.parse(localStorage.getItem('positions')||'[]'),
+  journal: JSON.parse(localStorage.getItem('journal')||'[]'),
+  tasks: JSON.parse(localStorage.getItem('tasks')||'[]'),
+  mootCount: 0
+};
+function save(key){ localStorage.setItem(key, JSON.stringify(state[key])); }
+
+// ── NAV ──
+function goTo(page, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>{n.classList.remove('active','law')});
+  document.getElementById('page-'+page).classList.add('active');
+  if(el){ el.classList.add('active'); if(['schedule','cases','moot'].includes(page)) el.classList.add('law'); }
+  refreshHome();
+}
+
+// ── HOME ──
+function refreshHome() {
+  const now = new Date();
+  document.getElementById('home-date').innerHTML = now.toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  // P&L
+  let pnl = state.journal.filter(j=>j.date===now.toISOString().slice(0,10)).reduce((a,j)=>a+j.pnl,0);
+  const pnlEl = document.getElementById('home-pnl');
+  pnlEl.textContent = (pnl>=0?'+':'')+'฿'+pnl.toLocaleString();
+  pnlEl.className = 'metric-value '+(pnl>=0?'up':'down');
+  // Win rate
+  const wins = state.journal.filter(j=>j.result==='Win').length;
+  document.getElementById('home-wr').textContent = state.journal.length ? Math.round(wins/state.journal.length*100)+'%' : '—';
+  // Deadline
+  const upcoming = state.tasks.filter(t=>t.status!=='เสร็จแล้ว').sort((a,b)=>new Date(a.due)-new Date(b.due));
+  if(upcoming.length) {
+    document.getElementById('home-deadline').textContent = upcoming[0].name;
+    const diff = Math.ceil((new Date(upcoming[0].due)-now)/(1000*60*60*24));
+    document.getElementById('home-deadline-date').textContent = 'เหลือ '+diff+' วัน — '+upcoming[0].subject;
+  }
+  // Recent trades
+  const recent = state.journal.slice(-3).reverse();
+  if(recent.length) {
+    document.getElementById('home-recent-trades').innerHTML = recent.map(j=>`
+      <div class="timeline-item">
+        <div class="tl-dot" style="background:${j.result==='Win'?'var(--accent-trade)':'var(--danger)'}"></div>
+        <div class="tl-content"><div class="tl-title">${j.symbol} — ${j.dir}</div><div class="tl-meta">${j.date} · <span class="${j.pnl>=0?'up':'down'}">${j.pnl>=0?'+':''}฿${j.pnl}</span></div></div>
+      </div>`).join('');
+  }
+  // Tasks
+  const pendingTasks = state.tasks.filter(t=>t.status!=='เสร็จแล้ว').slice(0,4);
+  if(pendingTasks.length) {
+    document.getElementById('home-tasks').innerHTML = pendingTasks.map(t=>{
+      const diff = Math.ceil((new Date(t.due)-now)/(1000*60*60*24));
+      return `<div class="timeline-item"><div class="tl-dot" style="background:${diff<=3?'var(--danger)':'var(--accent-law)'}"></div><div class="tl-content"><div class="tl-title">${t.name}</div><div class="tl-meta">${t.subject} · เหลือ ${diff} วัน</div></div></div>`;
+    }).join('');
+  }
+}
+
+// ── PORTFOLIO ──
+function addPosition() {
+  const sym = document.getElementById('pos-symbol').value.trim().toUpperCase();
+  const buy = parseFloat(document.getElementById('pos-buy').value);
+  const cur = parseFloat(document.getElementById('pos-cur').value);
+  const qty = parseFloat(document.getElementById('pos-qty').value);
+  const type = document.getElementById('pos-type').value;
+  if(!sym||isNaN(buy)||isNaN(cur)||isNaN(qty)) return alert('กรุณากรอกข้อมูลให้ครบ');
+  state.positions.push({id:Date.now(),sym,buy,cur,qty,type});
+  save('positions'); renderPositions();
+  ['pos-symbol','pos-buy','pos-cur','pos-qty'].forEach(id=>document.getElementById(id).value='');
+}
+function renderPositions() {
+  const tb = document.getElementById('positions-table');
+  if(!state.positions.length){tb.innerHTML='<tr><td colspan="8" style="color:var(--muted);text-align:center;padding:2rem">ยังไม่มี Position</td></tr>';updatePortMetrics();return;}
+  tb.innerHTML = state.positions.map(p=>{
+    const pnl = (p.cur-p.buy)*p.qty*(p.type==='Short'?-1:1);
+    const pct = ((p.cur-p.buy)/p.buy*100*(p.type==='Short'?-1:1)).toFixed(2);
+    return `<tr>
+      <td style="font-weight:500;font-family:var(--font-head)">${p.sym}</td>
+      <td><span class="tag ${p.type==='Long'?'tag-win':'tag-loss'}">${p.type}</span></td>
+      <td>฿${p.buy.toLocaleString()}</td>
+      <td>฿${p.cur.toLocaleString()}</td>
+      <td>${p.qty}</td>
+      <td class="${pnl>=0?'up':'down'}">${pnl>=0?'+':''}฿${Math.round(pnl).toLocaleString()}</td>
+      <td><span class="tag tag-open">Open</span></td>
+      <td><button class="btn btn-danger" style="padding:5px 10px;font-size:11px" onclick="removePos(${p.id})">ลบ</button></td>
+    </tr>`;
+  }).join('');
+  updatePortMetrics();
+}
+function removePos(id){state.positions=state.positions.filter(p=>p.id!==id);save('positions');renderPositions();}
+function updatePortMetrics() {
+  const totalVal = state.positions.reduce((a,p)=>a+p.cur*p.qty,0);
+  const totalBuy = state.positions.reduce((a,p)=>a+p.buy*p.qty,0);
+  const pnl = state.positions.reduce((a,p)=>a+(p.cur-p.buy)*p.qty*(p.type==='Short'?-1:1),0);
+  const pct = totalBuy ? (pnl/totalBuy*100).toFixed(2) : 0;
+  document.getElementById('port-total').textContent = '฿'+Math.round(totalVal).toLocaleString();
+  const pnlEl = document.getElementById('port-pnl');
+  pnlEl.textContent = (pnl>=0?'+':'')+'฿'+Math.round(pnl).toLocaleString();
+  pnlEl.className = 'metric-value '+(pnl>=0?'up':'down');
+  const pctEl = document.getElementById('port-pct');
+  pctEl.textContent = (pct>=0?'+':'')+pct+'%';
+  pctEl.className = 'metric-change '+(pct>=0?'up':'down');
+  document.getElementById('port-pos-count').textContent = state.positions.length;
+}
+
+// ── JOURNAL ──
+function addJournal() {
+  const d = document.getElementById('jrn-date').value;
+  const sym = document.getElementById('jrn-sym').value.trim().toUpperCase();
+  const dir = document.getElementById('jrn-dir').value;
+  const pnl = parseFloat(document.getElementById('jrn-pnl').value);
+  const emotion = document.getElementById('jrn-emotion').value;
+  const result = document.getElementById('jrn-result').value;
+  const note = document.getElementById('jrn-note').value;
+  if(!d||!sym||isNaN(pnl)) return alert('กรุณากรอกวันที่ สัญลักษณ์ และ P&L');
+  state.journal.push({id:Date.now(),date:d,symbol:sym,dir,pnl,emotion,result,note});
+  save('journal'); renderJournal();
+}
+function renderJournal() {
+  const tb = document.getElementById('journal-table');
+  if(!state.journal.length){tb.innerHTML='<tr><td colspan="8" style="color:var(--muted);text-align:center;padding:2rem">ยังไม่มีบันทึก</td></tr>';updateJournalStats();return;}
+  tb.innerHTML = [...state.journal].reverse().map(j=>`<tr>
+    <td>${j.date}</td>
+    <td style="font-weight:500;font-family:var(--font-head)">${j.symbol}</td>
+    <td>${j.dir}</td>
+    <td class="${j.pnl>=0?'up':'down'}">${j.pnl>=0?'+':''}฿${j.pnl}</td>
+    <td>${j.emotion}</td>
+    <td><span class="tag ${j.result==='Win'?'tag-win':j.result==='Loss'?'tag-loss':'tag-open'}">${j.result}</span></td>
+    <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px">${j.note||'—'}</td>
+    <td><button class="btn btn-danger" style="padding:5px 10px;font-size:11px" onclick="removeJrn(${j.id})">ลบ</button></td>
+  </tr>`).join('');
+  updateJournalStats();
+}
+function removeJrn(id){state.journal=state.journal.filter(j=>j.id!==id);save('journal');renderJournal();}
+function updateJournalStats() {
+  const total = state.journal.length;
+  const wins = state.journal.filter(j=>j.result==='Win').length;
+  const losses = state.journal.filter(j=>j.result==='Loss').length;
+  const wr = total ? Math.round(wins/total*100) : null;
+  document.getElementById('stat-wr').textContent = wr!==null ? wr+'%' : '—';
+  if(!total){document.getElementById('stat-bars').innerHTML='<div style="color:var(--muted);font-size:13px">บันทึก Trade เพื่อดูสถิติ</div>';return;}
+  const emotions = {};
+  state.journal.forEach(j=>{emotions[j.emotion]=(emotions[j.emotion]||0)+1;});
+  document.getElementById('stat-bars').innerHTML = `
+    <div class="bar-row"><div class="bar-label">Win</div><div class="bar-track"><div class="bar-fill" style="width:${(wins/total*100).toFixed(0)}%;background:var(--accent-trade)"></div></div><div class="bar-val up">${wins}</div></div>
+    <div class="bar-row"><div class="bar-label">Loss</div><div class="bar-track"><div class="bar-fill" style="width:${(losses/total*100).toFixed(0)}%;background:var(--danger)"></div></div><div class="bar-val down">${losses}</div></div>
+    ${Object.entries(emotions).slice(0,3).map(([e,c])=>`<div class="bar-row"><div class="bar-label" style="font-size:11px">${e.split(' ')[0]}</div><div class="bar-track"><div class="bar-fill" style="width:${(c/total*100).toFixed(0)}%;background:var(--accent-law)"></div></div><div class="bar-val">${c}</div></div>`).join('')}
+  `;
+}
+
+// ── RISK ──
+function calcRisk() {
+  const cap = parseFloat(document.getElementById('r-capital').value)||0;
+  const pct = parseFloat(document.getElementById('r-risk-pct').value)||1;
+  const entry = parseFloat(document.getElementById('r-entry').value)||0;
+  const sl = parseFloat(document.getElementById('r-sl').value)||0;
+  const tp = parseFloat(document.getElementById('r-tp').value)||0;
+  if(!cap||!entry||!sl){return;}
+  const riskAmt = cap*(pct/100);
+  const diff = Math.abs(entry-sl);
+  const size = diff>0 ? riskAmt/diff : 0;
+  const rr = tp && diff>0 ? (Math.abs(tp-entry)/diff).toFixed(2) : null;
+  document.getElementById('r-size').textContent = size>0 ? size.toFixed(2) : '—';
+  document.getElementById('r-risk-amt').textContent = '฿'+Math.round(riskAmt).toLocaleString();
+  document.getElementById('r-risk-lbl').textContent = pct+'% ของ ฿'+cap.toLocaleString();
+  const rrEl = document.getElementById('r-rr');
+  rrEl.textContent = rr ? '1 : '+rr : '—';
+  rrEl.style.color = rr && rr>=2 ? 'var(--accent-trade)' : rr && rr>=1 ? 'var(--warn)' : 'var(--danger)';
+  // Ladder
+  const rows = [0.5,1,1.5,2,3].map(p=>{
+    const ra = cap*(p/100); const sz = diff>0?ra/diff:0;
+    const rrv = tp && diff>0 ? (Math.abs(tp-entry)/diff).toFixed(2) : '—';
+    return `<tr${p===pct?' style="background:rgba(0,229,160,0.05)"':''}><td>${p}%</td><td>฿${Math.round(ra).toLocaleString()}</td><td>${sz>0?sz.toFixed(2):'—'}</td><td>${rrv}</td></tr>`;
+  }).join('');
+  document.getElementById('risk-ladder').innerHTML = rows;
+}
+
+// ── SENTIMENT (AI) ──
+async function analyzeSentiment() {
+  const asset = document.getElementById('news-asset').value.trim();
+  const text = document.getElementById('news-text').value.trim();
+  if(!asset && !text) return alert('กรอกชื่อหุ้น หรือวางข้อความข่าว');
+  document.getElementById('sentiment-result').style.display='block';
+  document.getElementById('sent-analysis').className='ai-box ai-loading';
+  document.getElementById('sent-analysis').textContent='กำลังวิเคราะห์...';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:600,
+        system:'คุณเป็น sentiment analyst ตลาดหุ้น/คริปโต ตอบเป็นภาษาไทย กระชับ ตรงประเด็น ให้คะแนน bullish 0-100 พร้อมอธิบาย 3-4 ประโยค และบอก key risk/opportunity ในรูปแบบ JSON: {"score":75,"label":"Bullish","analysis":"...","risks":"...","opportunities":"..."}',
+        messages:[{role:'user',content:`Asset: ${asset||'ทั่วไป'}\nข้อความ: ${text||'วิเคราะห์ sentiment ทั่วไปของ '+asset}`}]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content[0].text.replace(/```json|```/g,'').trim();
+    const j = JSON.parse(raw);
+    document.getElementById('sent-label').textContent = j.label;
+    document.getElementById('sent-label').style.color = j.score>60?'var(--accent-trade)':j.score<40?'var(--danger)':'var(--warn)';
+    const bull = j.score; const bear = 100-bull;
+    document.getElementById('sent-bar').innerHTML=`<div class="s-bull" style="width:${bull}%"></div><div class="s-bear" style="width:${bear}%"></div>`;
+    document.getElementById('sent-analysis').className='ai-box';
+    document.getElementById('sent-analysis').textContent=`📊 ${j.analysis}\n\n⚠️ ความเสี่ยง: ${j.risks}\n\n🎯 โอกาส: ${j.opportunities}`;
+  } catch(e) {
+    document.getElementById('sent-analysis').className='ai-box';
+    document.getElementById('sent-analysis').textContent='เกิดข้อผิดพลาด: '+e.message;
+  }
+}
+
+// ── TASKS ──
+function addTask() {
+  const name = document.getElementById('task-name').value.trim();
+  const subject = document.getElementById('task-subject').value.trim();
+  const due = document.getElementById('task-due').value;
+  const diff = document.getElementById('task-diff').value;
+  const note = document.getElementById('task-note').value;
+  if(!name||!due) return alert('กรุณากรอกชื่องานและ Deadline');
+  state.tasks.push({id:Date.now(),name,subject,due,diff,note,status:'รอดำเนินการ'});
+  save('tasks'); renderTasks();
+  ['task-name','task-subject','task-due','task-note'].forEach(id=>document.getElementById(id).value='');
+}
+function renderTasks() {
+  const now = new Date(); now.setHours(0,0,0,0);
+  const tb = document.getElementById('task-table');
+  if(!state.tasks.length){tb.innerHTML='<tr><td colspan="7" style="color:var(--muted);text-align:center;padding:2rem">ยังไม่มีงาน</td></tr>';updateTaskMetrics();return;}
+  tb.innerHTML = state.tasks.map(t=>{
+    const diff = Math.ceil((new Date(t.due)-now)/(1000*60*60*24));
+    const diffClass = t.diff==='Easy'?'tag-easy':t.diff==='Medium'?'tag-medium':'tag-hard';
+    const statusClass = t.status==='เสร็จแล้ว'?'tag-done':diff<=3?'tag-due':'tag-pending';
+    return `<tr>
+      <td style="font-weight:500">${t.name}${t.note?'<div style="font-size:11px;color:var(--muted)">' +t.note+'</div>':''}</td>
+      <td style="color:var(--muted)">${t.subject}</td>
+      <td>${t.due}</td>
+      <td class="${diff<=3&&t.status!=='เสร็จแล้ว'?'down':''}">${diff} วัน</td>
+      <td><span class="tag ${diffClass}">${t.diff}</span></td>
+      <td><span class="tag ${statusClass}">${t.status}</span></td>
+      <td style="display:flex;gap:6px">
+        ${t.status!=='เสร็จแล้ว'?`<button class="btn btn-ghost" style="padding:5px 10px;font-size:11px;color:var(--accent-trade)" onclick="doneTask(${t.id})">✓</button>`:''}
+        <button class="btn btn-danger" style="padding:5px 10px;font-size:11px" onclick="removeTask(${t.id})">ลบ</button>
+      </td>
+    </tr>`;
+  }).join('');
+  updateTaskMetrics();
+}
+function doneTask(id){const t=state.tasks.find(t=>t.id===id);if(t)t.status='เสร็จแล้ว';save('tasks');renderTasks();}
+function removeTask(id){state.tasks=state.tasks.filter(t=>t.id!==id);save('tasks');renderTasks();}
+function updateTaskMetrics() {
+  const now = new Date(); now.setHours(0,0,0,0);
+  const urgent = state.tasks.filter(t=>t.status!=='เสร็จแล้ว'&&Math.ceil((new Date(t.due)-now)/(1000*60*60*24))<=7).length;
+  const done = state.tasks.filter(t=>t.status==='เสร็จแล้ว').length;
+  document.getElementById('task-urgent').textContent = urgent;
+  document.getElementById('task-total').textContent = state.tasks.length+' / '+done;
+}
+
+// ── CASE BRIEF (AI) ──
+async function briefCase() {
+  const name = document.getElementById('case-name').value.trim();
+  const text = document.getElementById('case-text').value.trim();
+  if(!text) return alert('กรุณากรอกรายละเอียดคดี');
+  document.getElementById('case-result').style.display='block';
+  ['case-facts','case-issues','case-holding','case-ratio'].forEach(id=>{
+    document.getElementById(id).className='ai-box ai-loading';
+    document.getElementById(id).textContent='กำลังวิเคราะห์...';
+  });
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:1000,
+        system:'คุณเป็นอาจารย์นิติศาสตร์ ช่วยสรุปคดีในรูปแบบ Case Brief ภาษาไทย ตอบในรูปแบบ JSON: {"facts":"ข้อเท็จจริง...","issues":"ประเด็นกฎหมาย...","holding":"คำวินิจฉัย...","ratio":"เหตุผลและบทเรียน..."}',
+        messages:[{role:'user',content:`คดี: ${name||'ไม่ระบุ'}\n${text}`}]
+      })
+    });
+    const data = await res.json();
+    const raw = data.content[0].text.replace(/```json|```/g,'').trim();
+    const j = JSON.parse(raw);
+    ['facts','issues','holding','ratio'].forEach(k=>{
+      document.getElementById('case-'+k).className='ai-box';
+      document.getElementById('case-'+k).textContent=j[k]||'—';
+    });
+  } catch(e){
+    ['case-facts','case-issues','case-holding','case-ratio'].forEach(id=>{
+      document.getElementById(id).className='ai-box';
+      document.getElementById(id).textContent='เกิดข้อผิดพลาด: '+e.message;
+    });
+  }
+}
+function clearCase(){
+  ['case-name','case-text'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('case-result').style.display='none';
+}
+
+// ── MOOT COURT (AI) ──
+let mootHistory = [];
+async function sendMoot(){
+  const input = document.getElementById('moot-input').value.trim();
+  if(!input) return;
+  document.getElementById('moot-input').value='';
+  appendMoot(input,'user');
+  mootHistory.push({role:'user',content:input});
+  state.mootCount++;
+  const thinking = document.createElement('div');
+  thinking.className='ai-box ai-loading';
+  thinking.textContent='กำลังคิด...';
+  thinking.id='moot-thinking';
+  document.getElementById('moot-chat').appendChild(thinking);
+  scrollMoot();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514', max_tokens:700,
+        system:'คุณเป็นอาจารย์กฎหมายชาวไทยที่เชี่ยวชาญกฎหมายไทยและ common law ช่วยฝึกตอบข้อสอบ อธิบายหลักกฎหมาย และซักถามนักศึกษา ใช้ภาษาไทยที่เข้าใจง่าย กระชับ ตรงประเด็น',
+        messages:mootHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content.map(c=>c.text||'').join('\n');
+    mootHistory.push({role:'assistant',content:reply});
+    document.getElementById('moot-thinking').remove();
+    appendMoot(reply,'ai');
+    document.getElementById('moot-stats').textContent = `ถาม-ตอบไปแล้ว ${state.mootCount} ครั้งในเซสชันนี้`;
+  } catch(e){
+    document.getElementById('moot-thinking').remove();
+    appendMoot('เกิดข้อผิดพลาด: '+e.message,'ai');
+  }
+}
+function appendMoot(text,role){
+  const div = document.createElement('div');
+  div.style.cssText = role==='user'
+    ? 'background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.7;align-self:flex-end;max-width:85%'
+    : 'background:var(--accent-law-dim);border:1px solid rgba(167,139,250,0.15);border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.7;white-space:pre-wrap';
+  div.textContent = text;
+  document.getElementById('moot-chat').appendChild(div);
+  scrollMoot();
+}
+function scrollMoot(){const c=document.getElementById('moot-chat');c.scrollTop=c.scrollHeight;}
+function quickMoot(text){document.getElementById('moot-input').value=text;sendMoot();}
+
+// ── INIT ──
+document.getElementById('jrn-date').valueAsDate = new Date();
+document.getElementById('task-due').valueAsDate = new Date();
+renderPositions();
+renderJournal();
+renderTasks();
+refreshHome();
+</script>
+</body>
+</html>
